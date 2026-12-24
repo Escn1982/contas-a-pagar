@@ -505,7 +505,7 @@ body { background-image: radial-gradient(900px 420px at 105% -8%, color-mix(in s
     var w = st.canWrite;
     var parc = r.pt ? '<span class="num">' + pad2(r.pa) + "/" + pad2(r.pt) + "</span><small>restam " + r.rest + " · " + brl(r.vrest) + "</small>" : '<span class="num" style="color:var(--muted)">sem parcelas</span>';
     var del = st.armDel === r.id ? '<button class="btn sm danger" data-act="del-ok" data-id="' + r.id + '">Confirmar</button>' : (w ? '<button class="btn sm ghost" data-act="del" data-id="' + r.id + '" aria-label="Excluir ' + esc(r.descricao) + '">Excluir</button>' : "");
-    return '<article class="conta' + (r.vencida ? " late" : "") + '"><span class="dia">' + pad2(r.dia) + '</span><span class="desc"><strong>' + esc(r.descricao) + "</strong>" + (r.obs ? "<em>" + esc(r.obs) + "</em>" : "") + (r.forma ? '<span class="fp">' + esc(r.forma) + "</span>" : "") + "</span>" +
+    return '<article class="conta' + (r.vencida ? " late" : "") + '"><span class="dia">' + pad2(r.dia) + '</span><span class="desc"><strong>' + esc(r.descricao) + "</strong>" + (r.observacao ? "<em>" + esc(r.observacao) + "</em>" : "") + (r.obs ? "<em>" + esc(r.obs) + "</em>" : "") + (r.forma ? '<span class="fp">' + esc(r.forma) + "</span>" : "") + "</span>" +
       '<span class="parc">' + parc + '</span><span class="val num">' + brl(r.valor) + "</span>" +
       '<span class="sit"><button class="pill ' + (isPago(r) ? "pago" : "aberto") + '" data-act="toggle" data-id="' + r.id + '"' + (w ? "" : " disabled") + ' title="' + (w ? "Alternar entre Pago e Aberto" : "") + '">' + esc(r.situacao) + "</button></span>" +
       '<span class="catc"><span class="chip" style="--cc:' + catVar(r.categoria) + '">' + esc(r.categoria) + "</span></span>" +
@@ -555,7 +555,7 @@ body { background-image: radial-gradient(900px 420px at 105% -8%, color-mix(in s
     var rs = filteredLanc(), shown = rs.slice(0, st.limit), w = st.canWrite;
     var h = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Mês/Ano</th><th>Descrição</th><th class="r">Dia</th><th class="r">Valor</th><th>Parcelas</th><th>Situação</th><th>Categoria</th><th>Pagamento</th><th>Vencimento</th><th></th></tr></thead><tbody>' +
       shown.map(function (r) {
-        return "<tr><td>" + MES3[r.mes - 1] + "/" + r.ano + '</td><td class="wrap">' + esc(r.descricao) + '</td><td class="r num">' + pad2(r.dia) + '</td><td class="r num">' + brl(r.valor) + '</td><td class="num">' + esc(r.parcela) + '</td><td><button class="pill ' + (isPago(r) ? "pago" : "aberto") + '" data-act="toggle" data-id="' + r.id + '"' + (w ? "" : " disabled") + ">" + esc(r.situacao) + '</button></td><td><span class="chip" style="--cc:' + catVar(r.categoria) + '">' + esc(r.categoria) + '</span></td><td>' + (r.forma ? esc(r.forma) : '<span style="color:var(--muted)">—</span>') + '</td><td class="num">' + pad2(r.venc.getDate()) + "/" + pad2(r.venc.getMonth() + 1) + "/" + r.venc.getFullYear() + "</td><td>" +
+        return "<tr><td>" + MES3[r.mes - 1] + "/" + r.ano + '</td><td class="wrap">' + esc(r.descricao) + (r.observacao ? '<br><small style="color:var(--muted)">' + esc(r.observacao) + "</small>" : "") + '</td><td class="r num">' + pad2(r.dia) + '</td><td class="r num">' + brl(r.valor) + '</td><td class="num">' + esc(r.parcela) + '</td><td><button class="pill ' + (isPago(r) ? "pago" : "aberto") + '" data-act="toggle" data-id="' + r.id + '"' + (w ? "" : " disabled") + ">" + esc(r.situacao) + '</button></td><td><span class="chip" style="--cc:' + catVar(r.categoria) + '">' + esc(r.categoria) + '</span></td><td>' + (r.forma ? esc(r.forma) : '<span style="color:var(--muted)">—</span>') + '</td><td class="num">' + pad2(r.venc.getDate()) + "/" + pad2(r.venc.getMonth() + 1) + "/" + r.venc.getFullYear() + "</td><td>" +
           (w ? '<button class="btn sm" data-act="edit" data-id="' + r.id + '">Editar</button> ' + (st.armDel === r.id ? '<button class="btn sm danger" data-act="del-ok" data-id="' + r.id + '">Confirmar</button>' : '<button class="btn sm ghost" data-act="del" data-id="' + r.id + '">Excluir</button>') : "") + "</td></tr>";
       }).join("") + (shown.length ? "" : '<tr><td colspan="10" class="empty">Nenhum lançamento com esses filtros.</td></tr>') + "</tbody></table></div>" +
       '<div class="sumline"><span>' + rs.length + ' lançamentos</span><span>Total <b class="num">' + brl(sum(rs)) + '</b></span><span>Pago <b class="num t-pago">' + brl(sum(rs, isPago)) + '</b></span><span>Aberto <b class="num t-aberto">' + brl(sum(rs, isAberto)) + "</b></span>" +
@@ -713,7 +713,7 @@ body { background-image: radial-gradient(900px 420px at 105% -8%, color-mix(in s
   /* ---------- gravação ---------- */
   function errMsg(e) { return e && e.code === "quota_exceeded" ? "Limite de armazenamento atingido. Exclua lançamentos antigos." : e && e.code === "invalid_argument" ? "Você não tem permissão para alterar os dados." : "Não foi possível salvar. Tente de novo."; }
   function byId(id) { return st.rows.filter(function (r) { return r.id === id; })[0]; }
-  function payload(r) { return { ano: r.ano, mes: r.mes, descricao: r.descricao, dia: r.dia, valor: r.valor, parcela: r.parcela, situacao: r.situacao, categoria: r.categoria, forma: r.forma || "", ord: r.ord || Date.now() }; }
+  function payload(r) { return { ano: r.ano, mes: r.mes, descricao: r.descricao, dia: r.dia, valor: r.valor, parcela: r.parcela, situacao: r.situacao, categoria: r.categoria, forma: r.forma || "", observacao: r.observacao || "", ord: r.ord || Date.now() }; }
   async function writeMany(list) {
     for (var i = 0; i < list.length; i += 6) { await Promise.all(list.slice(i, i + 6).map(function (d) { return col.doc().set(d); })); }
   }
@@ -732,7 +732,8 @@ body { background-image: radial-gradient(900px 420px at 105% -8%, color-mix(in s
       '<div class="field"><label for="x-ano">Ano</label><select id="x-ano">' + years().map(function (y) { return "<option" + (y === dv.ano ? " selected" : "") + ">" + y + "</option>"; }).join("") + "</select></div>" +
       '<div class="field"><label for="x-sit">Situação</label><select id="x-sit">' + SITS.map(function (s) { return "<option" + (s === dv.situacao ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select></div>" +
       '<div class="field"><label for="x-cat">Categoria</label><select id="x-cat">' + cats().map(function (c) { return "<option" + (c === dv.categoria ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></div>" +
-      '<div class="field full"><label for="x-forma">Forma de pagamento</label><select id="x-forma"><option value="">Não informada</option>' + formas().map(function (f) { return "<option" + (f === dv.forma ? " selected" : "") + ">" + esc(f) + "</option>"; }).join("") + "</select></div>";
+      '<div class="field full"><label for="x-forma">Forma de pagamento</label><select id="x-forma"><option value="">Não informada</option>' + formas().map(function (f) { return "<option" + (f === dv.forma ? " selected" : "") + ">" + esc(f) + "</option>"; }).join("") + "</select></div>" +
+      '<div class="field full"><label for="x-obs">Observação</label><input id="x-obs" maxlength="200" value="' + esc(dv.observacao || "") + '" placeholder="Ex.: combinar desconto, pago em dinheiro..."></div>';
     if (r) h += '<div class="field full"><label for="x-parc">N° de parcelas</label><input id="x-parc" value="' + esc(dv.parcela) + '" placeholder="03/10 ou -"><span class="hint">Use parcela atual/total (ex.: 03/10) ou um traço para conta sem parcelamento.</span></div>';
     else h += '<div class="field"><label for="x-total">Total de parcelas</label><input id="x-total" inputmode="numeric" placeholder="vazio = sem parcelas"><span class="hint">Ex.: 21 cria uma linha por mês.</span></div>' +
       '<div class="field"><label for="x-ini" id="x-ini-l">Começa na parcela</label><input id="x-ini" inputmode="numeric" value="1"><span class="hint" id="x-ini-h">Use se o parcelamento já começou.</span></div>' +
@@ -762,7 +763,7 @@ body { background-image: radial-gradient(900px 420px at 105% -8%, color-mix(in s
     var errEl = g("x-err");
     if (!desc) { errEl.innerHTML = '<div class="err">Informe a descrição.</div>'; return; }
     if (!isFinite(valor) || valor < 0) { errEl.innerHTML = '<div class="err">Informe um valor válido, como 200,00.</div>'; return; }
-    var base = { descricao: desc, valor: Math.round(valor * 100) / 100, dia: +g("x-dia").value, situacao: g("x-sit").value, categoria: g("x-cat").value, forma: g("x-forma").value };
+    var base = { descricao: desc, valor: Math.round(valor * 100) / 100, dia: +g("x-dia").value, situacao: g("x-sit").value, categoria: g("x-cat").value, forma: g("x-forma").value, observacao: g("x-obs").value.trim() };
     var btn = g("form").querySelector("button[type=submit]"); btn.disabled = true;
     try {
       if (id) {
