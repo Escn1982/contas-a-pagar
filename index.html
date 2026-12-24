@@ -791,7 +791,7 @@ body { background-image: radial-gradient(900px 420px at 105% -8%, color-mix(in s
     src.forEach(function (r) {
       var np = "-"; if (r.pt) { if (r.pa >= r.pt) { ended++; return; } np = pad2(r.pa + 1) + "/" + r.pt; }
       if (exist.some(function (e) { return e.descricao === r.descricao && e.dia === r.dia && e.parcela === np; })) { dup++; return; }
-      out.push({ ano: nx.ano, mes: nx.mes, descricao: r.descricao, dia: r.dia, valor: r.valor, parcela: np, situacao: "Aberto", categoria: r.categoria, forma: r.forma || "", ord: r.ord });
+      out.push({ ano: nx.ano, mes: nx.mes, descricao: r.descricao, dia: r.dia, valor: r.valor, parcela: np, situacao: "Aberto", categoria: r.categoria, forma: r.forma || "", observacao: r.observacao || "", ord: r.ord });
     });
     return { out: out, ended: ended, dup: dup, nx: nx, n: src.length };
   }
@@ -990,7 +990,7 @@ body { background-image: radial-gradient(900px 420px at 105% -8%, color-mix(in s
     for (var i = 0; i < ops.length; i += 400) { var b = fbFs.batch(); ops.slice(i, i + 400).forEach(function (f) { f(b); }); await b.commit(); }
   }
   function cloudBackup() {
-    var l = {}; st.rows.forEach(function (r) { l[r.id] = { ano: r.ano, mes: r.mes, descricao: r.descricao, dia: r.dia, valor: r.valor, parcela: r.parcela, situacao: r.situacao, categoria: r.categoria, forma: r.forma || "", ord: r.ord || 0 }; });
+    var l = {}; st.rows.forEach(function (r) { l[r.id] = { ano: r.ano, mes: r.mes, descricao: r.descricao, dia: r.dia, valor: r.valor, parcela: r.parcela, situacao: r.situacao, categoria: r.categoria, forma: r.forma || "", observacao: r.observacao || "", ord: r.ord || 0 }; });
     return JSON.stringify({ app: "edson-contas", versao: 1, exportadoEm: new Date().toISOString(), dados: { lancamentos: l, "config/listas": { categorias: cats(), descricoes: descList(), formas: formas() }, "config/metas": st.metas || {} } });
   }
   var LOGIN_MSG = { "auth/invalid-credential": "E-mail ou senha incorretos.", "auth/wrong-password": "E-mail ou senha incorretos.", "auth/user-not-found": "E-mail ou senha incorretos.", "auth/invalid-email": "E-mail inválido.", "auth/email-already-in-use": "Esse e-mail já tem conta. Use Entrar.", "auth/weak-password": "A senha precisa ter pelo menos 6 caracteres.", "auth/too-many-requests": "Muitas tentativas. Aguarde um pouco e tente de novo.", "auth/network-request-failed": "Sem internet. Conecte e tente de novo.", "auth/operation-not-allowed": "Criação de conta desativada." };
@@ -1037,7 +1037,7 @@ body { background-image: radial-gradient(900px 420px at 105% -8%, color-mix(in s
     col = db.collection("lancamentos"); cfgRef = db.doc("config/listas"); metaRef = db.doc("config/metas");
     metaRef.onSnapshot(function (s) { st.metas = s.exists ? (s.data() || {}) : {}; schedule(); });
     col.onSnapshot(function (snap) {
-      st.rows = snap.docs.map(function (d) { var o = d.data() || {}; return enrich({ id: d.id, ano: +o.ano, mes: +o.mes, descricao: String(o.descricao || ""), dia: +o.dia || 1, valor: +o.valor || 0, parcela: String(o.parcela == null ? "-" : o.parcela), situacao: o.situacao === "Pago" ? "Pago" : "Aberto", categoria: String(o.categoria || ""), forma: String(o.forma || ""), ord: +o.ord || 0 }); });
+      st.rows = snap.docs.map(function (d) { var o = d.data() || {}; return enrich({ id: d.id, ano: +o.ano, mes: +o.mes, descricao: String(o.descricao || ""), dia: +o.dia || 1, valor: +o.valor || 0, parcela: String(o.parcela == null ? "-" : o.parcela), situacao: o.situacao === "Pago" ? "Pago" : "Aberto", categoria: String(o.categoria || ""), forma: String(o.forma || ""), observacao: String(o.observacao || ""), ord: +o.ord || 0 }); });
       st.ready = true; schedule();
     });
     cfgRef.onSnapshot(function (s) { var o = s.exists ? s.data() : null; st.cats = o && Array.isArray(o.categorias) ? o.categorias : null; st.descs = o && Array.isArray(o.descricoes) ? o.descricoes : []; st.formas = o && Array.isArray(o.formas) ? o.formas : null; st.listasReady = true; schedule(); });
